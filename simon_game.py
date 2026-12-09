@@ -27,6 +27,7 @@ class SimonGame(BaseGame):
         self.dots_label = None              # a haladást mutató pontok
         self.best_label = None
         self.speed_buttons = {}
+        self.board_frame = None
 
     def start(self):
         """Felépíti a felületet (build_ui), majd elindítja az első játékot (new_game)."""
@@ -39,35 +40,42 @@ class SimonGame(BaseGame):
 
     def build_ui(self):
         """Létrehozza a feliratokat, a sebességválasztót és a négy színes gombot."""
-        self.best_label = self.make_header("Színsorozat")
+        self.best_label = self.make_layout("Színsorozat")
 
-        self.level_label = tk.Label(self.frame, bg=cfg.PANEL, fg=cfg.TEXT, width=26, pady=8,
-                                    font=(cfg.FONT_FAMILY, 14, "bold"))
-        self.level_label.pack(pady=(10, 2))
-        self.status_label = tk.Label(self.frame, bg=cfg.BG, font=(cfg.FONT_FAMILY, 18, "bold"))
-        self.status_label.pack()
-        self.dots_label = tk.Label(self.frame, bg=cfg.BG, fg=cfg.MUTED,
-                                   font=(cfg.SYMBOL_FONT, 13))
-        self.dots_label.pack()
+        self.level_label = self.make_chip(self.side)
+        self.level_label.pack(fill="x", padx=20)
+        self.status_label = tk.Label(self.side, bg=cfg.PANEL, anchor="w",
+                                     font=(cfg.FONT_BOLD, 20))
+        self.status_label.pack(fill="x", padx=22, pady=(18, 0))
+        self.dots_label = tk.Label(self.side, bg=cfg.PANEL, fg=cfg.MUTED, anchor="w",
+                                   justify="left", wraplength=270, font=(cfg.SYMBOL_FONT, 12))
+        self.dots_label.pack(fill="x", padx=22, pady=(4, 0))
 
-        options = tk.Frame(self.frame, bg=cfg.BG)
-        options.pack(pady=(2, 0))
-        self.speed_buttons = self.make_choice(options, "Sebesség:", cfg.SIMON_SPEEDS,
+        options = tk.Frame(self.side, bg=cfg.PANEL)
+        options.pack(fill="x", padx=20)
+        self.speed_buttons = self.make_choice(options, "Sebesség", cfg.SIMON_SPEEDS,
                                               self.change_speed)
 
-        # a négy színes gomb 2x2-es rácsban
-        pad = tk.Frame(self.frame, bg=cfg.BOARD_BG, padx=10, pady=10,
-                       highlightbackground=cfg.BOARD_BORDER, highlightthickness=2)
-        pad.pack(expand=True)
+        # a négy színes gomb 2x2-es rácsban a játéktér közepén
+        self.board_frame = tk.Frame(self.area, bg=cfg.BG)
+        self.board_frame.place(relx=0.5, rely=0.5, anchor="center")
         self.buttons = []
         for index in range(4):
-            button = self.make_tile(pad, cfg.SIMON_SIZE,
+            button = self.make_tile(self.board_frame, 150,
                                     lambda i=index: self.on_color_click(i), index // 2, index % 2)
-            button.config(text=str(index + 1), font=(cfg.FONT_FAMILY, 20, "bold"))
+            button.config(text=str(index + 1))
             self.buttons.append(button)
             self.draw_button(index, False)
+        self.area.bind("<Configure>", self.on_resize)
+        self.on_resize(None)
 
-        self.make_bottom_bar("Esc: menü  ·  Szóköz: új játék  ·  1-4: színek  ·  M: hang")
+        self.make_buttons("Esc: menü  ·  Szóköz: új játék  ·  1-4: színek  ·  M: hang  ·  "
+                          "F11: teljes képernyő")
+
+    def on_resize(self, event):
+        """Ha változik az ablak mérete, a színes gombok is követik (négyzetek maradnak)."""
+        if self.buttons:
+            self.fit_tiles(self.buttons, 2, 2, cfg.FONT_FAMILY, 0.2)
 
     def new_game(self):
         """Kiüríti a sorozatot, nullázza a szintet, és elindítja az első kört."""
@@ -133,9 +141,11 @@ class SimonGame(BaseGame):
         """Beállítja a gomb színét (lit=True: éppen világít)."""
         normal, bright = cfg.SIMON_COLORS[index]
         if lit:
-            back, text_color, border = bright, "#ffffff", "#ffffff"
+            back, text_color, border = bright, cfg.BG, "#ffffff"
         else:
-            back, text_color, border = normal, bright, mix_color(normal, "#000000", 0.35)
+            back = normal
+            text_color = mix_color(normal, "#ffffff", 0.35)
+            border = mix_color(normal, "#000000", 0.3)
         self.buttons[index].config(bg=back, activebackground=back, fg=text_color,
                                    activeforeground=text_color, highlightbackground=border,
                                    highlightcolor=border)

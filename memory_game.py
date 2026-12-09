@@ -34,6 +34,7 @@ class MemoryGame(BaseGame):
         self.info_label = None
         self.hint_button = None
         self.progress_bar = None
+        self.pairs_label = None
         self.level_buttons = {}
         self.theme_buttons = {}
 
@@ -47,41 +48,46 @@ class MemoryGame(BaseGame):
 
     def build_ui(self):
         """Létrehozza a feliratokat, a gombokat és a kártyák helyét."""
-        self.best_label = self.make_header("Kártyapár-kereső")
+        self.best_label = self.make_layout("Kártyapár-kereső")
 
-        # lépések, idő, segítség
-        stats = tk.Frame(self.frame, bg=cfg.BG)
-        stats.pack(pady=(10, 4))
-        self.moves_label = tk.Label(stats, bg=cfg.PANEL, fg=cfg.TEXT, width=22, pady=8,
-                                    font=(cfg.FONT_FAMILY, 14, "bold"))
-        self.moves_label.pack(side="left", padx=6)
-        self.time_label = tk.Label(stats, bg=cfg.PANEL, fg=cfg.TEXT, width=12, pady=8,
-                                   font=(cfg.FONT_FAMILY, 14, "bold"))
-        self.time_label.pack(side="left", padx=6)
-        self.hint_button = styled_button(stats, "", self.use_hint, pady=8)
-        self.hint_button.pack(side="left", padx=6)
+        # lépések és idő
+        row = tk.Frame(self.side, bg=cfg.PANEL)
+        row.pack(fill="x", padx=20)
+        self.moves_label = self.make_chip(row)
+        self.moves_label.pack(side="left", fill="x", expand=True, padx=(0, 4))
+        self.time_label = self.make_chip(row)
+        self.time_label.pack(side="left", fill="x", expand=True, padx=(4, 0))
 
         # haladássáv (annyira telik meg, ahány pár megvan)
-        track = tk.Frame(self.frame, bg=cfg.PANEL_HI, width=440, height=6)
-        track.pack(pady=(2, 0))
+        self.pairs_label = tk.Label(self.side, bg=cfg.PANEL, fg=cfg.MUTED, anchor="w",
+                                    font=(cfg.FONT_FAMILY, 10))
+        self.pairs_label.pack(fill="x", padx=22, pady=(14, 4))
+        track = tk.Frame(self.side, bg=cfg.PANEL_HI, height=6)
+        track.pack(fill="x", padx=20)
         self.progress_bar = tk.Frame(track, bg=cfg.SUCCESS)
         self.progress_bar.place(x=0, y=0, relheight=1.0, relwidth=0.0)
 
-        self.info_label = tk.Label(self.frame, bg=cfg.BG, font=(cfg.FONT_FAMILY, 13, "bold"))
-        self.info_label.pack(pady=(4, 0))
+        # üzenetek (kombó, találat...)
+        self.info_label = tk.Label(self.side, bg=cfg.PANEL, anchor="w", justify="left",
+                                   wraplength=270, font=(cfg.FONT_BOLD, 12))
+        self.info_label.pack(fill="x", padx=22, pady=(12, 0))
 
-        # nehézség- és témaválasztó
-        options = tk.Frame(self.frame, bg=cfg.BG)
-        options.pack(pady=(2, 0))
-        self.level_buttons = self.make_choice(options, "Nehézség:", cfg.DIFFICULTIES,
+        # nehézség- és témaválasztó, segítség
+        options = tk.Frame(self.side, bg=cfg.PANEL)
+        options.pack(fill="x", padx=20)
+        self.level_buttons = self.make_choice(options, "Nehézség", cfg.DIFFICULTIES,
                                               self.change_difficulty)
-        self.theme_buttons = self.make_choice(options, "Téma:", cfg.THEMES, self.change_theme)
+        self.theme_buttons = self.make_choice(options, "Téma", cfg.THEMES, self.change_theme)
+        self.hint_button = styled_button(self.side, "", self.use_hint, pady=9)
+        self.hint_button.pack(fill="x", padx=20, pady=(14, 0))
 
-        self.board_frame = tk.Frame(self.frame, bg=cfg.BOARD_BG, padx=12, pady=12,
-                                    highlightbackground=cfg.BOARD_BORDER, highlightthickness=2)
-        self.board_frame.pack(expand=True)
+        # a kártyák helye a játéktér közepén
+        self.board_frame = tk.Frame(self.area, bg=cfg.BG)
+        self.board_frame.place(relx=0.5, rely=0.5, anchor="center")
+        self.area.bind("<Configure>", self.on_resize)
 
-        self.make_bottom_bar("Esc: menü  ·  Szóköz: új játék  ·  H: segítség  ·  M: hang")
+        self.make_buttons("Esc: menü  ·  Szóköz: új játék  ·  H: segítség  ·  M: hang  ·  "
+                          "F11: teljes képernyő")
 
     def new_game(self):
         """Új pályát csinál, nullázza a számlálókat, és megmutatja a kártyákat."""
@@ -125,20 +131,25 @@ class MemoryGame(BaseGame):
         self.play_tone(440, 160)
 
     def draw_board(self):
-        """Létrehozza a kártyagombokat rácsban."""
+        """Létrehozza a kártyagombokat rácsban a pálya mérete szerint."""
         for widget in self.board_frame.winfo_children():
             widget.destroy()
         self.buttons = []
-        size = cfg.CARD_SIZES[self.difficulty]
         for index in range(len(self.board.cards)):
             row, col = divmod(index, self.board.cols)
-            button = self.make_tile(self.board_frame, size,
+            button = self.make_tile(self.board_frame, 100,
                                     lambda i=index: self.on_card_click(i), row, col)
-            button.config(font=(cfg.SYMBOL_FONT, int(size * 0.36), "bold"))
             button.bind("<Enter>", lambda event, i=index: self.on_hover(i))
             button.bind("<Leave>", lambda event: self.on_hover(None))
             self.buttons.append(button)
             self.update_card_button(index)
+        self.on_resize(None)
+
+    def on_resize(self, event):
+        """Ha változik az ablak mérete, a kártyák is követik (négyzetek maradnak)."""
+        if self.board is not None and self.buttons:
+            self.fit_tiles(self.buttons, self.board.rows, self.board.cols,
+                           cfg.SYMBOL_FONT, 0.36)
 
     def update_card_button(self, index):
         """A kártya állapota szerint beállítja a gomb színét és szövegét."""
@@ -273,14 +284,15 @@ class MemoryGame(BaseGame):
             self.timer_id = self.later(1000, self.tick)
 
     def update_labels(self):
-        """Kiírja a lépéseket, a megtalált párokat, az időt és a segítségek számát."""
+        """Kiírja a lépéseket, az időt, a megtalált párokat és a segítségek számát."""
         found = 0
         for card in self.board.cards:
             if card.is_matched:
                 found += 1
         pairs = self.board.pair_count()
-        self.moves_label.config(text=f"Lépés: {self.moves}  ·  Pár: {found // 2}/{pairs}")
-        self.time_label.config(text=f"Idő: {format_time(self.seconds)}")
+        self.moves_label.config(text=f"Lépés  {self.moves}")
+        self.time_label.config(text=f"Idő  {format_time(self.seconds)}")
+        self.pairs_label.config(text=f"PÁROK   {found // 2} / {pairs}")
         self.hint_button.config(text=f"Segítség ({self.hints_left})")
         self.progress_bar.place_configure(relwidth=(found // 2) / pairs)
 

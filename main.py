@@ -3,6 +3,7 @@
 Indítás:  python main.py
 """
 import os
+import sys
 import tkinter as tk
 
 import settings as cfg
@@ -15,7 +16,7 @@ def main():
     root = tk.Tk()
     root.title(cfg.APP_NAME + " – Memóriajátékok")
     root.configure(bg=cfg.BG)
-    root.resizable(False, False)
+    root.minsize(900, 620)              # az ablak átméretezhető, de nem lehet túl kicsi
 
     # Az ablakot a képernyő közepére tesszük
     width = min(cfg.WINDOW_WIDTH, root.winfo_screenwidth() - 40)
@@ -24,8 +25,11 @@ def main():
     y = max(0, (root.winfo_screenheight() - height) // 2 - 20)
     root.geometry(f"{width}x{height}+{x}+{y}")
 
-    # A ranglista fájlja a program mellé kerül
-    folder = os.path.dirname(os.path.abspath(__file__))
+    # A ranglista fájlja a program mellé kerül (exe-ként futtatva az exe mellé)
+    if getattr(sys, "frozen", False):
+        folder = os.path.dirname(sys.executable)
+    else:
+        folder = os.path.dirname(os.path.abspath(__file__))
     score_manager = ScoreManager(os.path.join(folder, cfg.SCORE_FILE))
 
     MainMenu(root, score_manager)
