@@ -1,13 +1,11 @@
-"""card.py - a Card osztály: egyetlen kártya."""
+"""card.py - a Card osztály: egy kártya."""
 
 
 class Card:
-    """Egy kártya. Tudja, melyik szimbólum van rajta, és hogy fel van-e fordítva."""
-
     def __init__(self, value):
-        self.value = value          # a szimbólum (pl. "★")
-        self.is_face_up = False     # fel van-e fordítva?
-        self.is_matched = False     # megtalálták-e már a párját?
+        self.value = value          # a jel a kártyán (pl. "★")
+        self.is_face_up = False     # fel van fordítva?
+        self.is_matched = False     # megtalálták már a párját?
 
     def flip(self):
         """Megfordítja a kártyát."""
@@ -23,5 +21,5 @@ class Card:
         self.is_face_up = True
 
     def matches(self, other):
-        """Igaz, ha a két kártyán ugyanaz a szimbólum van."""
+        """Igaz, ha a két kártyán ugyanaz a jel van."""
         return self.value == other.value

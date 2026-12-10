@@ -1,42 +1,13 @@
 {
-  "memory_Könnyű": [
+  "memory_K\u00f6zepes": [
     {
-      "moves": 12,
-      "seconds": 29,
-      "date": "2026.12.09."
-    },
-    {
-      "moves": 22,
-      "seconds": 40,
-      "date": "2026.12.09."
+      "moves": 23,
+      "seconds": 31
     }
   ],
-  "memory_Közepes": [
+  "simon_Norm\u00e1l": [
     {
-      "moves": 15,
-      "seconds": 40,
-      "date": "2026.12.09."
-    }
-  ],
-  "memory_Nehéz": [
-    {
-      "moves": 33,
-      "seconds": 85,
-      "date": "2026.12.09."
-    }
-  ],
-  "simon_Normál": [
-    {
-      "level": 5,
-      "date": "2026.12.09."
-    },
-    {
-      "level": 5,
-      "date": "2026.12.09."
-    },
-    {
-      "level": 4,
-      "date": "2026.12.09."
+      "level": 11
     }
   ]
 }

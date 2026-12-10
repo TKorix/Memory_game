@@ -1,19 +1,16 @@
-"""board.py - a Board osztály: a játékpálya (a kártyák listája)."""
+"""board.py - a Board osztály: a játékpálya."""
 import random
 
 from card import Card
 
 
 class Board:
-    """A pálya. Létrehozza a kártyapárokat, megkeveri őket."""
-
     def __init__(self, rows, cols, symbols):
         self.rows = rows
         self.cols = cols
         self.cards = []
         pairs = rows * cols // 2
-        # Kiválasztunk annyi szimbólumot, ahány pár kell,
-        # és mindegyikből két kártyát csinálunk.
+        # annyi jelet választunk, ahány pár kell, és mindegyikből két kártyát csinálunk
         for symbol in random.sample(symbols, pairs):
             self.cards.append(Card(symbol))
             self.cards.append(Card(symbol))
@@ -24,7 +21,7 @@ class Board:
         random.shuffle(self.cards)
 
     def get_card(self, index):
-        """Visszaadja az adott sorszámú kártyát."""
+        """Visszaadja a megadott sorszámú kártyát."""
         return self.cards[index]
 
     def pair_count(self):
