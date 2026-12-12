@@ -1,13 +1,61 @@
 {
-  "memory_K\u00f6zepes": [
+  "profile": [
     {
-      "moves": 23,
-      "seconds": 31
+      "xp": 654,
+      "games": 3,
+      "memory_games": 2,
+      "simon_games": 1,
+      "pairs": 16,
+      "rounds": 2,
+      "streak": 1,
+      "best_streak": 1,
+      "last_daily": "2026-12-12"
     }
   ],
-  "simon_Norm\u00e1l": [
+  "daily": [
     {
-      "level": 11
+      "day": "2026-12-12",
+      "moves": 12,
+      "seconds": 17,
+      "score": 1264
+    }
+  ],
+  "points": [
+    {
+      "memory_daily": 1264,
+      "memory_Közepes": 1886,
+      "simon_Normál": 39
+    }
+  ],
+  "achievements": [
+    {
+      "id": "first_win",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "three_stars",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "daily_first",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "combo5",
+      "date": "2026-12-12"
+    }
+  ],
+  "memory_Közepes": [
+    {
+      "moves": 14,
+      "seconds": 19,
+      "date": "2026-12-12"
+    }
+  ],
+  "simon_Normál": [
+    {
+      "level": 2,
+      "date": "2026-12-12"
     }
   ]
 }

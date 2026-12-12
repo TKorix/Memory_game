@@ -1,28 +1,36 @@
-"""main.py - a program belépési pontja. Indítás: python main.py"""
+"""main.py - a program belépési pontja.
+
+Indítás:  python main.py
+"""
 import os
+import sys
 import tkinter as tk
 
-import settings
+import settings as cfg
 from menu import MainMenu
 from scores import ScoreManager
 
 
-def toggle_fullscreen(event):
-    """F11: teljes képernyő ki-be."""
-    root = event.widget.winfo_toplevel()
-    root.attributes("-fullscreen", not root.attributes("-fullscreen"))
-
-
 def main():
+    """Létrehozza az ablakot, a ranglistát és a főmenüt, majd elindítja a programot."""
     root = tk.Tk()
-    root.title(settings.APP_NAME)
-    root.geometry(settings.WINDOW_SIZE)
-    root.configure(bg=settings.BG)
-    root.bind("<F11>", toggle_fullscreen)
+    root.title(cfg.APP_NAME + " – Memóriajátékok")
+    root.configure(bg=cfg.BG)
+    root.minsize(940, 660)              # az ablak átméretezhető, de nem lehet túl kicsi
 
-    # a ranglista fájlja a program mellé kerül, akárhonnan indítjuk
-    folder = os.path.dirname(os.path.abspath(__file__))
-    score_manager = ScoreManager(os.path.join(folder, settings.SCORE_FILE))
+    # Az ablakot a képernyő közepére tesszük
+    width = min(cfg.WINDOW_WIDTH, root.winfo_screenwidth() - 40)
+    height = min(cfg.WINDOW_HEIGHT, root.winfo_screenheight() - 80)
+    x = (root.winfo_screenwidth() - width) // 2
+    y = max(0, (root.winfo_screenheight() - height) // 2 - 20)
+    root.geometry(f"{width}x{height}+{x}+{y}")
+
+    # A ranglista fájlja a program mellé kerül (exe-ként futtatva az exe mellé)
+    if getattr(sys, "frozen", False):
+        folder = os.path.dirname(sys.executable)
+    else:
+        folder = os.path.dirname(os.path.abspath(__file__))
+    score_manager = ScoreManager(os.path.join(folder, cfg.SCORE_FILE))
 
     MainMenu(root, score_manager)
     root.mainloop()
